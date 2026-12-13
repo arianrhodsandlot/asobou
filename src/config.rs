@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use toml_edit::{DocumentMut, Item, Table};
 
+pub const FPS_RANGE: std::ops::RangeInclusive<u32> = 1..=240;
+
 #[derive(Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 struct Config {
@@ -770,7 +772,7 @@ pub fn edit() -> Result<(), ConfigError> {
 }
 
 fn validate_display(display: &DisplayConfig, path: &Path) -> Result<(), ConfigError> {
-    if !(1..=240).contains(&display.fps) {
+    if !FPS_RANGE.contains(&display.fps) {
         return Err(ConfigError::Invalid {
             path: path.to_path_buf(),
             reason: "[display] fps must be between 1 and 240".into(),

@@ -75,6 +75,19 @@ fn write_state(data_home: &Path, core: &str, game: &str, name: &str) -> std::pat
 }
 
 #[test]
+fn fps_accepts_only_values_in_range() {
+    for fps in ["1", "240"] {
+        let (_, stderr, code) = run(&["--fps", fps]);
+        assert_eq!(code, 0, "{stderr}");
+    }
+    for fps in ["0", "241", "abc"] {
+        let (_, stderr, code) = run(&["--fps", fps]);
+        assert_ne!(code, 0);
+        assert!(stderr.contains("must be between 1 and 240"), "{stderr}");
+    }
+}
+
+#[test]
 fn running_without_rom_shows_help() {
     let (stdout, _stderr, code) = run(&[]);
     assert_eq!(code, 0);

@@ -53,6 +53,21 @@ struct Args {
     rom: Option<PathBuf>,
 }
 
+struct Fps(u32);
+
+impl std::str::FromStr for Fps {
+    type Err = &'static str;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        value
+            .parse::<u32>()
+            .ok()
+            .filter(|fps| config::FPS_RANGE.contains(fps))
+            .map(Self)
+            .ok_or("must be between 1 and 240")
+    }
+}
+
 #[derive(usage::Args)]
 struct LaunchArgs {
     #[usage(
@@ -73,11 +88,9 @@ struct LaunchArgs {
     #[usage(
         short = 'f',
         long = "fps",
-        validate = "int(value) >= 1 && int(value) <= 240",
-        validate_error = "must be between 1 and 240",
         help = "Cap terminal redraws per second; does not change emulation speed"
     )]
-    fps: Option<u32>,
+    fps: Option<Fps>,
 
     #[usage(
         short = 'p',
@@ -313,7 +326,7 @@ fn run_config(launch: LaunchArgs, rom: PathBuf, settings: config::Settings) -> R
     RunConfig {
         renderer: launch.renderer.unwrap_or(settings.display.renderer),
         core: launch.core,
-        render_fps: launch.fps.unwrap_or(settings.display.fps),
+        render_fps: launch.fps.map_or(settings.display.fps, |fps| fps.0),
         primary_screen: launch
             .primary_screen
             .unwrap_or(settings.display.primary_screen),

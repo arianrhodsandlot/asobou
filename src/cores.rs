@@ -577,12 +577,15 @@ mod tests {
     use std::io::Write;
 
     fn make_zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        make_zip_with_method(entries, zip::CompressionMethod::Stored)
+    }
+
+    fn make_zip_with_method(entries: &[(&str, &[u8])], method: zip::CompressionMethod) -> Vec<u8> {
         let mut buf = std::io::Cursor::new(Vec::new());
         {
             let mut writer = zip::ZipWriter::new(&mut buf);
+            let options = zip::write::SimpleFileOptions::default().compression_method(method);
             for (name, data) in entries {
-                let options = zip::write::SimpleFileOptions::default()
-                    .compression_method(zip::CompressionMethod::Stored);
                 writer.start_file(*name, options).unwrap();
                 writer.write_all(data).unwrap();
             }
@@ -950,14 +953,16 @@ mod tests {
     // ── Zip extraction ─────────────────────────────────────────────────────
 
     #[test]
-    fn extract_installs_the_expected_core_file() {
+    fn extract_installs_the_expected_core_file_from_deflated_zip() {
         let dir = tempfile::tempdir().unwrap();
-        let ext = core_extension();
-        let expected = dir.path().join(format!("nestopia_libretro.{ext}"));
-        let zip_bytes = make_zip(&[(&format!("nestopia_libretro.{ext}"), b"\x7fELF fake core")]);
+        let name = format!("nestopia_libretro.{}", core_extension());
+        let expected = dir.path().join(&name);
+        let zip_bytes = make_zip_with_method(
+            &[(&name, b"\x7fELF fake core")],
+            zip::CompressionMethod::Deflated,
+        );
 
-        let path = extract_core_archive(zip_bytes, dir.path(), &format!("nestopia_libretro.{ext}"))
-            .unwrap();
+        let path = extract_core_archive(zip_bytes, dir.path(), &name).unwrap();
         assert_eq!(path, expected);
         assert_eq!(fs::read(&expected).unwrap(), b"\x7fELF fake core");
     }

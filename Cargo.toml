@@ -20,7 +20,7 @@ dirs = "6"
 flate2 = "1"
 gilrs = { version = "0.11", default-features = false, features = ["xinput"] }
 ureq = "3"
-zip = "8"
+zip = { version = "8", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 libc = "0.2"
 libloading = "0.9"

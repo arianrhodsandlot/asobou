@@ -2,7 +2,7 @@
 keywords = ["cli", "command-line", "emulator", "retro-gaming", "terminal"]
 name = "asobou"
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100.1"
 description = "Play retro games directly in your terminal"
 license = "MIT"
 repository = "https://github.com/arianrhodsandlot/asobou"
